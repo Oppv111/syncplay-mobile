@@ -10,7 +10,7 @@ package app.voice
  * entitlement in packageDesktop.kt. The iOS Info.plist keeps NSMicrophoneUsageDescription, because
  * App Store Connect refuses a build whose code references the microphone API without it.
  */
-const val VOICE_IN_RELEASE = false
+const val VOICE_IN_RELEASE = true
 
 /** Whether rooms and the hosted server use voice. Only tests change it, to check voice while a release ships without it. */
 internal var voiceEnabled: Boolean = VOICE_IN_RELEASE
