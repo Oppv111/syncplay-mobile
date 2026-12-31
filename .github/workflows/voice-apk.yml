@@ -1,0 +1,46 @@
+name: Build voice-enabled Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "shared/src/app/voice/VoiceRelease.kt"
+      - "androidApp/src/AndroidManifest.xml"
+      - ".github/workflows/voice-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-37 build-tools;37.0.0 ndk;28.2.13676358"
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Build unsigned APK
+        env:
+          SYNKPLAY_UNSIGNED_RELEASE: "true"
+          ANDROID_HOME: ${{ runner.tool_cache }}/android-sdk
+        run: |
+          python3 scripts/android_release.py --full-only --allow-unverified
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: synkplay-voice-enabled-apk
+          path: AndroidAppOutput/*full-universal-unsigned.apk
+          if-no-files-found: error
+          retention-days: 14
